@@ -66,3 +66,7 @@ https://github.com/SilasMead/eagle3-maps/releases/download/v1/roads-<省份拼�
 - 本工具只做**显示层**，不碰车辆任何控制逻辑。
 - 路线数据来自元境导航，准确性以原车导航为准。
 - 工程模式密码由车主本人保管，本仓库不包含、不记录。
+
+---
+
+源码已开源：[SilasMead/eagle3-hud](https://github.com/SilasMead/eagle3-hud)（Java / 自绘 HUD / MIT）
