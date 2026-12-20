@@ -1,72 +1,22 @@
-# 鹰眼 HUD（元境版）
+# 鹰眼地图 · 地区路网
 
-在车机**副屏（1000×400）**上叠一张极简导航图：黑底 + 白色路网 + 绿色路线 + 车头永远朝上。
+[33 个地区下载目录](CATALOG.md) · [SHA-256](SHA256SUMS.txt) · [路网 v1 原文件](https://github.com/SilasMead/eagle3-maps/releases/tag/v1) · [鹰眼地图 12.0.0](https://github.com/SilasMead/eagle3-hud/releases/tag/v12.0.0) · [狐桌面](https://github.com/SilasMead/FoxDesktop)
 
-> ⚠️ 前提：车机自带**元境导航**（`com.baic.icc.bmap`），并且能进工程模式打开 ADB。
-> 没有元境的车，装上去只有白色路网，**画不出绿色路线**。
+33 份 EG3N 二进制路网共 876,360,805 字节，包含 7,780,484 条道路记录。按实际可用文件列出地区，不表示覆盖所有地区或完整道路。下载目录逐项链接已有 v1 资产，旧 app-v1 安装包属于不同版本。分享版不需要使用旧安装脚本。
 
----
+## 取得和验证
 
-## 下载
+优先在分享版点“下载地图”，选择所在地区。也可从目录按地区下载，保留原始文件名，在电脑上用 shasum -a 256 文件名 或 Windows PowerShell 的 Get-FileHash -Algorithm SHA256 计算摘要，与本仓库清单比对。所有文件齐全时进入同一目录运行下列命令。
 
-安装包 38MB（Windows / macOS 通用，解压即用）：
+~~~sh
+shasum -a 256 -c SHA256SUMS.txt
+python3 verify.py .
+~~~
 
-| 线路 | 链接 |
-|---|---|
-| **镜像 1（推荐）** | https://ghproxy.net/https://github.com/SilasMead/eagle3-maps/releases/download/app-v1/Eagle3HUD-Installer.zip |
-| 镜像 2 | https://gh-proxy.com/https://github.com/SilasMead/eagle3-maps/releases/download/app-v1/Eagle3HUD-Installer.zip |
-| GitHub 原始 | https://github.com/SilasMead/eagle3-maps/releases/download/app-v1/Eagle3HUD-Installer.zip |
+下载后直接打开的是示例位置。点定位并授权后才显示当前设备的定位，离线数据不含实时路况、封路或施工信息。需要地图的设备应在恢复出厂前保留副本。详细路径、导入方式与故障排查见[分享版指南](https://github.com/SilasMead/eagle3-hud/tree/main/share)。
 
-国内直连 GitHub 的下载域名经常超时，**优先用镜像 1**。
+## 格式和来源
 
----
+文件使用小端。开头为 EG3N、两个 32 位浮点中心坐标、两个 32 位整数道路数与名称数。名称表为 32 位长度和 UTF-8 字节。每条道路含 1 字节类型、4 字节名称索引、4 字节点数以及连续的 float32 纬经度对。尾部有信号灯、路口、示例轨迹三组点串。坐标系为 WGS-84。当前分享版重点使用道路图层，不提供实时路线规划。更新地图需重新生成校验表并同步客户端 Catalog.java。
 
-## 安装
-
-1. 车机进工程模式，打开 ADB（**每台车的密码不同，请车主自己输入**）
-2. 电脑连上车机的 WiFi 热点
-3. 解压安装包，双击：
-   - Windows：`install-win.bat`
-   - macOS：`install-mac.command`（首次被拦 → 右键 → 打开）
-4. 等它自己跑完，看到 `Done.` / 「安装完成」即可
-
-安装器会自动做：扫网段找车机 → 拿 root → 部署注入组件 → 装 APK → 授权定位 → 按 GPS 下载本省路网 → 启动。
-
----
-
-## 离线地图包（白路网）
-
-全国 **33 个省级包**（含港澳，共 858MB）就在本仓库 Releases：
-
-```
-https://github.com/SilasMead/eagle3-maps/releases/download/v1/roads-<省份拼音>.bin
-```
-
-**不需要你手动下载**——安装器读车机 GPS 判断省份，自己下、自己推。三个镜像按顺序试，全失败也不影响使用（只有绿线 + 车标）。
-
-省份拼音：`beijing` `tianjin` `hebei` `shanxi` `neimenggu` `liaoning` `jilin` `heilongjiang`
-`shanghai` `jiangsu` `zhejiang` `anhui` `fujian` `jiangxi` `shandong` `henan` `hubei` `hunan`
-`guangdong` `guangxi` `hainan` `chongqing` `sichuan` `guizhou` `yunnan` `xizang` `shaanxi`
-`gansu` `qinghai` `ningxia` `xinjiang` `hongkong` `macau`
-
----
-
-## 常见问题
-
-**副屏一直「等待 GPS」** → 定位权限被车机重置了。跑安装包里的 `修复-等待GPS`（Mac/Win 各一份）。
-
-**绿线只显示一小截** → 元境在导航那一刻才产生路线，注入没赶上。退出导航重新规划一次。
-
-**重启后 ADB 又关了** → 默认每次重启都要手动开一次 ADB。想让 ADB 开机自启要改系统分区，风险自负，详见安装包内 `安装教程.md` 第 7 节。
-
----
-
-## 说明
-
-- 本工具只做**显示层**，不碰车辆任何控制逻辑。
-- 路线数据来自元境导航，准确性以原车导航为准。
-- 工程模式密码由车主本人保管，本仓库不包含、不记录。
-
----
-
-源码已开源：[SilasMead/eagle3-hud](https://github.com/SilasMead/eagle3-hud)（Java / 自绘 HUD / MIT）
+路网数据 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，按 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) 提供。道路筛选、名称整理和二进制编码构成加工步骤。发布衍生数据库时请保留署名及相应许可。代码许可不替代数据许可。未核实各省原始提取日期，不承诺道路新鲜度。
